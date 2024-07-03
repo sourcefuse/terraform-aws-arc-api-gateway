@@ -24,7 +24,9 @@ module "this" {
 
 ## Providers
 
-No providers.
+| Name | Version |
+|------|---------|
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 4.67.0 |
 
 ## Modules
 
@@ -32,11 +34,43 @@ No modules.
 
 ## Resources
 
-No resources.
+| Name | Type |
+|------|------|
+| [aws_api_gateway_rest_api.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/api_gateway_rest_api) | resource |
+| [aws_apigatewayv2_api.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/apigatewayv2_api) | resource |
+| [aws_route53_record.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
+| [aws_route53_zone.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/route53_zone) | data source |
 
 ## Inputs
 
-No inputs.
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_api_key_selection_expression"></a> [api\_key\_selection\_expression](#input\_api\_key\_selection\_expression) | An API key selection expression. Valid values: $context.authorizer.usageIdentifierKey,<br>    $request.header.x-api-key. Defaults to $request.header.x-api-key. Applicable for WebSocket APIs. | `string` | `"$request.header.x-api-key"` | no |
+| <a name="input_api_version"></a> [api\_version](#input\_api\_version) | A version identifier for the API. Must be between 1 and 64 characters in length | `string` | `"v0"` | no |
+| <a name="input_app_name"></a> [app\_name](#input\_app\_name) | The name of the API Gateway application | `string` | n/a | yes |
+| <a name="input_authorizers"></a> [authorizers](#input\_authorizers) | n/a | <pre>map(object({<br>    authorizer_type                   = string<br>    identity_sources                  = optional(list(string), null)<br>    name                              = string<br>    authorizer_uri                    = optional(string, null)<br>    authorizer_payload_format_version = optional(string, null)<br>    authorizer_result_ttl_in_seconds  = optional(number, null)<br>    authorizer_credentials_arn        = optional(string, null)<br>    enable_simple_responses           = optional(bool, null)<br>  }))</pre> | `{}` | no |
+| <a name="input_cors_configuration"></a> [cors\_configuration](#input\_cors\_configuration) | The CORS configuration for apigateway. Check (here)[https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html] for deatils. | <pre>object({<br>    allow_headers     = optional(list(string), [])<br>    allow_methods     = optional(list(string), [])<br>    allow_origins     = optional(list(string), [])<br>    expose_headers    = optional(list(string), [])<br>    max_age           = optional(number, null)<br>    allow_credentials = optional(bool, true)<br>  })</pre> | `null` | no |
+| <a name="input_create_api_domain"></a> [create\_api\_domain](#input\_create\_api\_domain) | Wether to create api gateway domain. Disables the default execute-api endpoint. | `bool` | `false` | no |
+| <a name="input_create_domain_records"></a> [create\_domain\_records](#input\_create\_domain\_records) | Whether to create route 53 records for the domain | `bool` | `false` | no |
+| <a name="input_create_routes_and_integrations"></a> [create\_routes\_and\_integrations](#input\_create\_routes\_and\_integrations) | Whether to create routes and integrations resources | `bool` | `false` | no |
+| <a name="input_default_stage_access_log_destination_arn"></a> [default\_stage\_access\_log\_destination\_arn](#input\_default\_stage\_access\_log\_destination\_arn) | Default stage's ARN of the CloudWatch Logs log group to receive access logs. Any trailing :* is trimmed from the ARN. | `string` | `null` | no |
+| <a name="input_default_stage_access_log_format"></a> [default\_stage\_access\_log\_format](#input\_default\_stage\_access\_log\_format) | Default stage's single line format of the access logs of data, as specified by selected $context variables.<br>    Eg.<pre>\"$context.identity.sourceIp - - [$context.requestTime] \"$context.httpMethod $context.routeKey $context.protocol\" $context.status $context.responseLength $context.requestId $context.integrationErrorMessage\"</pre> | `string` | `null` | no |
+| <a name="input_description"></a> [description](#input\_description) | The description of the API gateway | `string` | `"ARC API Gateway"` | no |
+| <a name="input_disable_execute_api_endpoint"></a> [disable\_execute\_api\_endpoint](#input\_disable\_execute\_api\_endpoint) | Whether clients can invoke the API by using the default execute-api endpoint. By default, clients can invoke the API with the default `{api_id}.execute-api.{region}.amazonaws.com endpoint`. To require that clients use a custom domain name to invoke the API, disable the default endpoint | `bool` | `null` | no |
+| <a name="input_domain_fqdn"></a> [domain\_fqdn](#input\_domain\_fqdn) | The fqdn for the API domain | `string` | `"arc.example.com"` | no |
+| <a name="input_domain_name"></a> [domain\_name](#input\_domain\_name) | The domain name to use for API gateway | `string` | n/a | yes |
+| <a name="input_domain_name_certificate_arn"></a> [domain\_name\_certificate\_arn](#input\_domain\_name\_certificate\_arn) | The ARN of an AWS-managed certificate that will be used by the endpoint for the domain name | `string` | n/a | yes |
+| <a name="input_domain_record_types"></a> [domain\_record\_types](#input\_domain\_record\_types) | A list of record types to create for the domain | `list(string)` | <pre>[<br>  "A",<br>  "AAAA"<br>]</pre> | no |
+| <a name="input_domain_zone"></a> [domain\_zone](#input\_domain\_zone) | The name of the hosted zone for the API domain. Required if create\_domain\_records is true | `string` | `null` | no |
+| <a name="input_environment"></a> [environment](#input\_environment) | Name of the environment resources are deployed to. | `string` | n/a | yes |
+| <a name="input_extra_dns_records"></a> [extra\_dns\_records](#input\_extra\_dns\_records) | Any extra aliased records that need to be created. | <pre>list(object({<br>    name = string<br>    type = list(string)<br>  }))</pre> | `[]` | no |
+| <a name="input_fail_on_warnings"></a> [fail\_on\_warnings](#input\_fail\_on\_warnings) | Whether warnings should return an error while API Gateway is creating or updating the resource using an OpenAPI specification. Defaults to `false`. Applicable for HTTP APIs | `bool` | `null` | no |
+| <a name="input_integrations"></a> [integrations](#input\_integrations) | A map of API gateway routes with integrations.<br>    format:<br>    {<br>      "HTTP\_METHOD /PATH" = {integration params}<br>    }<br>    Refer to the documentation of the following<br>    terraform resources/recourse feilds for a more<br>    detailed explaination of each attribute:<br>    - aws\_apigatewayv2\_route<br>    - aws\_apigatewayv2\_integration<br>    - aws\_apigatewayv2\_stage.route\_settings | <pre>map(object({<br>    # aws_apigatewayv2_stage.route_settings<br>    data_trace_enabled       = optional(bool, false)<br>    logging_level            = optional(string, null)<br>    detailed_metrics_enabled = optional(bool, false)<br>    throttling_burst_limit   = optional(number, null)<br>    throttling_rate_limit    = optional(number, null)<br>    # aws_apigatewayv2_route<br>    api_key_required                    = optional(bool, false)<br>    authorization_scopes                = optional(string, null)<br>    authorization_type                  = optional(string, "NONE")<br>    authorizer_id                       = optional(string, null)<br>    model_selection_expression          = optional(string, null)<br>    operation_name                      = optional(string, null)<br>    route_response_selection_expression = optional(string, null)<br>    # aws_apigatewayv2_integration<br>    integration_type          = optional(string, null)<br>    integration_subtype       = optional(string, null)<br>    integration_method        = optional(string, null)<br>    integration_uri           = optional(string, null)<br>    connection_type           = optional(string, "INTERNET")<br>    connection_id             = optional(string, null)<br>    payload_format_version    = optional(string, null)<br>    timeout_milliseconds      = optional(number, null)<br>    passthrough_behaviour     = optional(string, null)<br>    content_handling_strategy = optional(string, null)<br>    credentials_arn           = optional(string, null)<br>    request_parameters        = optional(map(any), null)<br>    tls_config = optional(list(object({<br>      server_name_to_verify = optional(string, null)<br>    })), [])<br>    response_parameters = optional(list(object({<br>      status_code = optional(string, null)<br>      mappings    = optional(map(any), null)<br>    })), [])<br>  }))</pre> | `{}` | no |
+| <a name="input_name_override"></a> [name\_override](#input\_name\_override) | Name override for the api gateway | `string` | `""` | no |
+| <a name="input_protocol_type"></a> [protocol\_type](#input\_protocol\_type) | Wether to create REST, HTTP or WEBSOCKET api gateway | `string` | `"HTTP"` | no |
+| <a name="input_provision ACM certificates"></a> [provision ACM certificates](#input\_provision ACM certificates) | Whether to create ACM Certificates for the domain | `bool` | `false` | no |
+| <a name="input_route_selection_expression"></a> [route\_selection\_expression](#input\_route\_selection\_expression) | The route selection expression for the API. Defaults to `$request.method $request.path` | `string` | `null` | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | Map of key + value pairs for assigning to resources | `map(string)` | `{}` | no |
 
 ## Outputs
 
