@@ -53,11 +53,6 @@ variable "domain_name" {
   description = "The domain name to use for API gateway"
 }
 
-variable "domain_name_certificate_arn" {
-  type        = string
-  description = "The ARN of an AWS-managed certificate that will be used by the endpoint for the domain name"
-}
-
 variable "default_stage_access_log_destination_arn" {
   type        = string
   default     = null
@@ -85,7 +80,7 @@ variable "create_routes_and_integrations" {
 variable "domain_fqdn" {
   type        = string
   default     = "arc.example.com"
-  description = "The fqdn for the API domain"
+  description = "The fqdn for the API domain Rpute53 mapping"
 }
 
 variable "domain_zone" {
@@ -106,6 +101,12 @@ variable "create_domain_records" {
   description = "Whether to create route 53 records for the domain"
 }
 
+variable "enable_route53_healthcheck" {
+  type        = bool
+  default     = false
+  description = "Whether to enable route 53 healthcheck for the dns records"
+}
+
 variable "domain_record_types" {
   description = "A list of record types to create for the domain"
   type        = list(string)
@@ -121,11 +122,23 @@ variable "extra_dns_records" {
   default     = []
 }
 
-variable "provision ACM certificates" {
+variable "mutual_tls_authentication" {
+  description = "The mutual TLS authentication configuration for the domain name"
+  type        = map(string)
+  default     = {}
+}
+
+variable "create_acm_certificates" {
   type        = bool
   default     = false
-  description = "Whether to create ACM Certificates for the domain"
+  description = "Whether to create ACM Certificates for the domain."
 }
+
+variable "domain_name_certificate_arn" {
+  type        = string
+  description = "The ARN of an AWS-managed certificate that will be used by the endpoint for the domain name."
+}
+
 
 # HTTP / WEBSOCKET API
 
@@ -201,6 +214,77 @@ variable "authorizers" {
     authorizer_result_ttl_in_seconds  = optional(number, null)
     authorizer_credentials_arn        = optional(string, null)
     enable_simple_responses           = optional(bool, null)
+  }))
+  default = {}
+}
+
+variable "routes" {
+  description = "Map of API gateway routes with integrations. For detials on each attribute, see (this)[https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/apigatewayv2_route]"
+  type = map(object({
+    # Route
+    authorizer_key             = optional(string)
+    api_key_required           = optional(bool)
+    authorization_scopes       = optional(list(string), [])
+    authorization_type         = optional(string)
+    authorizer_id              = optional(string)
+    model_selection_expression = optional(string)
+    operation_name             = optional(string)
+    request_models             = optional(map(string), {})
+    request_parameter = optional(object({
+      request_parameter_key = optional(string)
+      required              = optional(bool, false)
+    }), {})
+    route_response_selection_expression = optional(string)
+
+    # Route settings
+    data_trace_enabled       = optional(bool)
+    detailed_metrics_enabled = optional(bool)
+    logging_level            = optional(string)
+    throttling_burst_limit   = optional(number)
+    throttling_rate_limit    = optional(number)
+
+    # Stage - Route response
+    route_response = optional(object({
+      create                     = optional(bool, false)
+      model_selection_expression = optional(string)
+      response_models            = optional(map(string))
+      route_response_key         = optional(string, "$default")
+    }), {})
+
+    # Integration
+    integration = object({
+      connection_id             = optional(string)
+      vpc_link_key              = optional(string)
+      connection_type           = optional(string)
+      content_handling_strategy = optional(string)
+      credentials_arn           = optional(string)
+      description               = optional(string)
+      method                    = optional(string)
+      subtype                   = optional(string)
+      type                      = optional(string, "AWS_PROXY")
+      uri                       = optional(string)
+      passthrough_behavior      = optional(string)
+      payload_format_version    = optional(string)
+      request_parameters        = optional(map(string), {})
+      request_templates         = optional(map(string), {})
+      response_parameters = optional(list(object({
+        mappings    = map(string)
+        status_code = string
+      })))
+      template_selection_expression = optional(string)
+      timeout_milliseconds          = optional(number)
+      tls_config = optional(object({
+        server_name_to_verify = optional(string)
+      }))
+
+      # Integration Response
+      response = optional(object({
+        content_handling_strategy     = optional(string)
+        integration_response_key      = optional(string)
+        response_templates            = optional(map(string))
+        template_selection_expression = optional(string)
+      }), {})
+    })
   }))
   default = {}
 }
