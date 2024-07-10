@@ -1,7 +1,7 @@
 locals {
   # common
   api_name          = var.name_override == "" ? "${var.app_name}-${var.environment}" : var.name_override
-  split_domain_name = split(var.domain_name)
+  split_domain_name = split(var.domain_name, ".")
   dns_records = toset(concat([for type in var.domain_record_types : {
     name = var.domain_fqdn
     type = type
@@ -12,6 +12,31 @@ locals {
   enable_v2_api = var.protocol_type != "REST" ? false : true
   websocket     = var.protocol_type == "WEBSOCKET"
   http          = var.protocol_type == "HTTP"
+
+  default_log_format = jsonencode({
+    context = {
+      domainName              = "$context.domainName"
+      integrationErrorMessage = "$context.integrationErrorMessage"
+      protocol                = "$context.protocol"
+      requestId               = "$context.requestId"
+      requestTime             = "$context.requestTime"
+      responseLength          = "$context.responseLength"
+      routeKey                = "$context.routeKey"
+      stage                   = "$context.stage"
+      status                  = "$context.status"
+      error = {
+        message      = "$context.error.message"
+        responseType = "$context.error.responseType"
+      }
+      identity = {
+        sourceIP = "$context.identity.sourceIp"
+      }
+      integration = {
+        error             = "$context.integration.error"
+        integrationStatus = "$context.integration.integrationStatus"
+      }
+    }
+  })
 
   # REST API
   enable_rest_api = var.protocol_type == "REST" ? 1 : 0

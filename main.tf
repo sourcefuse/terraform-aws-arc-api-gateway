@@ -2,16 +2,31 @@
 ## defaults
 ################################################################################
 terraform {
-  required_version = "~> 1.3, < 2.0.0"
+  required_version = "~> 1.5, < 2.0.0"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 4.0"
+      version = "~> 5.0"
     }
   }
 }
 
+################################################################################
+## Cloudwatch Log Groups
+################################################################################
+
+resource "aws_cloudwatch_log_group" "this" {
+  for_each = { for k, v in { "this" = var.stage_access_log_settings } : k => v if var.create_stage && try(v.create_log_group, true) }
+
+  name              = coalesce(each.value.log_group_name, "/aws/apigateway/${var.app_name}/${replace(var.stage_name, "$", "")}")
+  retention_in_days = each.value.log_group_retention_in_days
+  kms_key_id        = each.value.log_group_kms_key_id
+  skip_destroy      = each.value.log_group_skip_destroy
+  log_group_class   = each.value.log_group_class
+
+  tags = merge(var.tags, each.value.log_group_tags)
+}
 
 ################################################################################
 ## API Gateway Resources
@@ -75,10 +90,19 @@ resource "aws_apigatewayv2_domain_name" "this" {
   tags = var.tags
 }
 
+resource "aws_apigatewayv2_api_mapping" "this" {
+  count = var.create_api_domain && local.enable_v2_api ? 1 : 0
+
+  api_id          = aws_apigatewayv2_api.this[0].id
+  api_mapping_key = var.api_mapping_key
+  domain_name     = aws_apigatewayv2_domain_name.this[0].id
+  stage           = aws_apigatewayv2_stage.this[0].id
+}
+
 # Authorizers
 
 resource "aws_apigatewayv2_authorizer" "this" {
-  for_each = var.authorizers
+  for_each = local.enable_v2_api ? var.authorizers : {}
 
   api_id = aws_apigatewayv2_api.this[0].id
 
@@ -105,7 +129,7 @@ resource "aws_apigatewayv2_authorizer" "this" {
 # Routes
 
 resource "aws_apigatewayv2_route" "this" {
-  for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations }
+  for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations && local.enable_v2_api }
 
   api_id = aws_apigatewayv2_api.this[0].id
 
@@ -133,7 +157,7 @@ resource "aws_apigatewayv2_route" "this" {
 }
 
 resource "aws_apigatewayv2_route_response" "this" {
-  for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations && coalesce(v.route_response.create, false) }
+  for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations && coalesce(v.route_response.create, false) && local.enable_v2_api }
 
   api_id                     = aws_apigatewayv2_api.this[0].id
   model_selection_expression = each.value.route_response.model_selection_expression
@@ -145,7 +169,7 @@ resource "aws_apigatewayv2_route_response" "this" {
 # Integrations
 
 resource "aws_apigatewayv2_integration" "this" {
-  for_each = { for k, v in var.routes : k => v.integration if var.create_routes_and_integrations }
+  for_each = { for k, v in var.routes : k => v.integration if var.create_routes_and_integrations && local.enable_v2_api }
 
   api_id      = aws_apigatewayv2_api.this[0].id
   description = each.value.description
@@ -188,6 +212,75 @@ resource "aws_apigatewayv2_integration" "this" {
   lifecycle {
     create_before_destroy = true
   }
+}
+
+# stage
+
+resource "aws_apigatewayv2_stage" "this" {
+  count = var.create_stage ? 1 : 0
+
+  api_id = aws_apigatewayv2_api.this[0].id
+
+  dynamic "access_log_settings" {
+    for_each = var.stage_access_log_settings != {} ? [var.stage_access_log_settings] : []
+
+    content {
+      destination_arn = access_log_settings.value.create_log_group ? aws_cloudwatch_log_group.this["this"].arn : access_log_settings.value.destination_arn
+      format          = coalesce(access_log_settings.value.format, local.default_log_format)
+    }
+  }
+
+  auto_deploy           = local.http ? true : null
+  client_certificate_id = local.websocket ? var.stage_client_certificate_id : null
+
+  dynamic "default_route_settings" {
+    for_each = length(var.stage_default_route_settings) > 0 ? [var.stage_default_route_settings] : []
+
+    content {
+      data_trace_enabled       = local.websocket ? default_route_settings.value.data_trace_enabled : null
+      detailed_metrics_enabled = default_route_settings.value.detailed_metrics_enabled
+      logging_level            = local.websocket ? default_route_settings.value.logging_level : null
+      throttling_burst_limit   = default_route_settings.value.throttling_burst_limit
+      throttling_rate_limit    = default_route_settings.value.throttling_rate_limit
+    }
+  }
+
+#  deployment_id = local.http ? null : var.deployment_id # TODO : Support API deployment
+  description   = var.stage_description
+  name          = var.stage_name
+
+  dynamic "route_settings" {
+    for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations }
+
+    content {
+      data_trace_enabled       = local.websocket ? coalesce(route_settings.value.data_trace_enabled, var.stage_default_route_settings.data_trace_enabled) : null
+      detailed_metrics_enabled = coalesce(route_settings.value.detailed_metrics_enabled, var.stage_default_route_settings.detailed_metrics_enabled)
+      logging_level            = local.websocket ? coalesce(route_settings.value.logging_level, var.stage_default_route_settings.logging_level) : null
+      route_key                = route_settings.key
+      throttling_burst_limit   = coalesce(route_settings.value.throttling_burst_limit, var.stage_default_route_settings.throttling_burst_limit)
+      throttling_rate_limit    = coalesce(route_settings.value.throttling_rate_limit, var.stage_default_route_settings.throttling_rate_limit)
+    }
+  }
+
+  stage_variables = var.stage_variables
+
+  tags = merge(var.tags, var.stage_tags)
+
+  depends_on = [
+    aws_apigatewayv2_route.this
+  ]
+}
+
+# vpc link
+
+resource "aws_apigatewayv2_vpc_link" "this" {
+  for_each = { for k, v in var.vpc_links : k => v if local.enable_v2_api }
+
+  name               = coalesce(each.value.name, each.key)
+  security_group_ids = each.value.security_group_ids
+  subnet_ids         = each.value.subnet_ids
+
+  tags = var.tags
 }
 
 ## REST API
