@@ -245,9 +245,9 @@ resource "aws_apigatewayv2_stage" "this" {
     }
   }
 
-#  deployment_id = local.http ? null : var.deployment_id # TODO : Support API deployment
-  description   = var.stage_description
-  name          = var.stage_name
+  #  deployment_id = local.http ? null : var.deployment_id # TODO : Support API deployment
+  description = var.stage_description
+  name        = var.stage_name
 
   dynamic "route_settings" {
     for_each = { for k, v in var.routes : k => v if var.create_routes_and_integrations }
