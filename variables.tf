@@ -4,6 +4,12 @@ variable "environment" {
   description = "ID element. Usually used for region e.g. 'uw2', 'us-west-2', OR role 'prod', 'staging', 'dev', 'UAT'"
 }
 
+variable "namespace" {
+  type        = string
+    default     = "arc"
+  description = "Namespace of the project, i.e. arc"
+}
+
 variable tags {
   type        = map(string)
   default     = {}
@@ -21,10 +27,10 @@ variable name {
   description = "Name of the API Gateway REST endpoint"
 }
 
-variable endpoint_type {
-  type        = string
-  default     = "REGIONAL"
-  description = "API Gateway endpoint type. Valid values are 'EDGE', 'REGIONAL', or 'PRIVATE'. If not specified, defaults to 'REGIONAL'."
+variable "endpoint_type" {
+  description = "Endpoint type for API Gateway (EDGE, REGIONAL, PRIVATE)"
+  type        = list(string)
+  default     = ["REGIONAL"]
 }
 
 variable "usage_plan" {

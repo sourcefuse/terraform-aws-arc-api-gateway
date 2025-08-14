@@ -1,23 +1,23 @@
-resource "terraform_data" "replacement" {
-  input = local.body
-}
+# resource "terraform_data" "replacement" {
+#   input = local.body
+# }
 
 
 resource "aws_api_gateway_rest_api" "this" {
   body = var.open_api_json
 
-  name              = var
+  name              = var.name
   put_rest_api_mode = "merge"
 
   endpoint_configuration {
     types = var.endpoint_type
   }
+  # lifecycle {
+  #   replace_triggered_by = [
+  #     terraform_data.replacement
+  #   ]
+  # }
 
-  lifecycle {
-    replace_triggered_by = [
-      terraform_data.replacement
-    ]
-  }
 }
 
 resource "aws_api_gateway_deployment" "this" {
@@ -49,6 +49,22 @@ resource "aws_api_gateway_stage" "this" {
   }
 
 }
+resource "aws_iam_role" "api_gateway_account_role" {
+  name = "api-gateway-account-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "apigateway.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+}
 
 resource "aws_iam_role_policy" "api_gateway_cloudwatch_policy" {
   name = "api-gateway-cloudwatch-policy"
@@ -78,12 +94,12 @@ resource "aws_api_gateway_account" "api_gateway_account" {
 }
 
 data "aws_acm_certificate" "this" {
-  domain   = "*.${module.common.root_domain}"
+  domain   = "sourcef.us"
   statuses = ["ISSUED"]
 }
 
 resource "aws_api_gateway_domain_name" "custom_domain" {
-  domain_name              = "api.${module.common.root_domain}"
+  domain_name              = "api.sourcef.us"
   regional_certificate_arn = data.aws_acm_certificate.this.arn
 
   endpoint_configuration {
@@ -100,12 +116,12 @@ resource "aws_api_gateway_base_path_mapping" "base_path_mapping" {
 }
 
 data "aws_route53_zone" "this" {
-  name = module.common.root_domain
+  name = "sourcef.us"
 }
 
 resource "aws_route53_record" "api_gateway_alias" {
   zone_id = data.aws_route53_zone.this.zone_id
-  name    = "api.${module.common.root_domain}"
+  name    = "api.sourcef.us"
   type    = "A"
 
   alias {
@@ -116,31 +132,31 @@ resource "aws_route53_record" "api_gateway_alias" {
 }
 
 resource "aws_api_gateway_api_key" "this" {
-  name        = "${module.common.prefix}-api-key"
+  name        = "${var.name}-api-key"
   description = "API key for accessing the APIs"
   enabled     = true
 }
 
-resource "aws_api_gateway_usage_plan" "this" {
-  name        = "${module.common.prefix}-usage-plan"
-  description = "API usage plan"
+# resource "aws_api_gateway_usage_plan" "this" {
+#   name        = "${module.common.prefix}-usage-plan"
+#   description = "API usage plan"
 
-  api_stages {
-    api_id = aws_api_gateway_rest_api.this.id
-    stage  = aws_api_gateway_stage.this.stage_name
-  }
+#   api_stages {
+#     api_id = aws_api_gateway_rest_api.this.id
+#     stage  = aws_api_gateway_stage.this.stage_name
+#   }
 
-  quota_settings {
-    limit  = local.quota_settings.limit
-    offset = 0
-    period = local.quota_settings.period
-  }
+#   quota_settings {
+#     limit  = local.quota_settings.limit
+#     offset = 0
+#     period = local.quota_settings.period
+#   }
 
-  throttle_settings {
-    burst_limit = local.throttle_settings.burst_limit
-    rate_limit  = local.throttle_settings.rate_limit
-  }
-}
+#   throttle_settings {
+#     burst_limit = local.throttle_settings.burst_limit
+#     rate_limit  = local.throttle_settings.rate_limit
+#   }
+# }
 
 resource "aws_api_gateway_usage_plan" "this" {
   name        =  "${var.name}-api-key"

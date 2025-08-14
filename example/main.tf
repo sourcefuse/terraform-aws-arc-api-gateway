@@ -15,3 +15,16 @@ terraform {
 provider "aws" {
   region = var.region
 }
+
+module "api_gateway" {
+  source = "../"
+
+
+  name        = "my-api"
+  open_api_json   = file("open-api-any.json")
+  endpoint_type   = ["REGIONAL"]
+  stage_name      = "dev"
+  # root_domain     = "example.com"
+  # prefix          = "myapp"
+  usage_plan =  var.usage_plan
+}
