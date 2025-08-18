@@ -49,26 +49,26 @@ variable "usage_plan" {
       rate_limit  = number
     })
   }))
+  default = []
 }
 
 variable "api_key_map" {
-  description = <<EOT
-Configuration for API Gateway API keys.  
-Each API key entry represents a client or application that requires access 
-to the API, and can be associated with one or more usage plans.  
+  description = <<-EOT
+  Configuration for API Gateway API keys.  
+  Each API key entry represents a client or application that requires access 
+  to the API, and can be associated with one or more usage plans.  
 
-Fields:
-- name        : The name of the API key (must be unique).
-- description : Optional description of the API key (e.g., which client it belongs to).
-- enabled     : Whether the API key is enabled (true/false).
-- value       : (Optional) The actual API key value. If not provided, Terraform will auto-generate.
-- usage_plan  : List of usage plan names (from var.usage_plan) this key should be associated with. This should match the names defined in var.usage_plan
-EOT
+  Fields:
+  - name        : The name of the API key (must be unique).
+  - description : Optional description of the API key (e.g., which client it belongs to).
+  - usage_plan  : List of usage plan names (from var.usage_plan) this key should be associated with. This should match the names defined in var.usage_plan
+  EOT
   type = map(object({
     name        = string
     description = string
     usage_plan  = string // This should match the names defined in var.usage_plan
   }))
+  default = {}
 }
 
 variable "stage_name" {
@@ -78,7 +78,7 @@ variable "stage_name" {
 
 variable "access_log_format" {
   type        = string
-  default     = "{\"requestId\":\"$context.requestId\",\"ip\":\"$context.identity.sourceIp\",\"requestTime\":\"$context.requestTime\",\"httpMethod\":\"$context.httpMethod\",\"resourcePath\":\"$context.resourcePath\",\"status\":\"$context.status\",\"protocol\":\"$context.protocol\",\"responseLength\":\"$context.responseLength\"}"
+  default     = null
   description = "Acess log format for API Gateway"
 }
 
@@ -87,7 +87,7 @@ variable "api_gateway_domain" {
   type = object({
     create              = optional(bool, false)
     domain              = string # eg. "api.example.com"
-    route53_root_domain = string # e.g., "example.com"
+    route53_root_domain = string # eg. "example.com"
     certificate_arn     = string # ACM cert ARN
   })
 }

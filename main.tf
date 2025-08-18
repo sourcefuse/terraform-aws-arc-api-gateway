@@ -39,9 +39,12 @@ resource "aws_api_gateway_stage" "this" {
   rest_api_id   = aws_api_gateway_rest_api.this.id
   stage_name    = var.stage_name
 
-  access_log_settings {
-    destination_arn = "arn:aws:logs:${data.aws_region.current.name}::${data.aws_caller_identity.current.account_id}:log-group:/aws/apigateway/${var.name}-api-log-group"
-    format          = var.access_log_format
+  dynamic "access_log_settings" {
+    for_each = var.enable_cloudwatch_logs ? [1] : []
+    content {
+      destination_arn = "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/apigateway/${var.name}-api-log-group"
+      format          = var.access_log_format == null ? local.access_log_format : var.access_log_format
+    }
   }
 
   lifecycle {
