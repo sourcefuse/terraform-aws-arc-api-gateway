@@ -2,24 +2,41 @@
   "openapi": "3.0.1",
   "info": {
     "title": "Sample API",
-    "description": "A simple API example for API Gateway with Terraform",
     "version": "1.0.0"
   },
-  "components": {
-    "securitySchemes": {
-      "api_key": {
-        "type": "apiKey",
-        "name": "x-api-key",
-        "in": "header",
-        "x-amazon-apigateway-authtype": "api_key"
+  "x-amazon-apigateway-api-key-source": "HEADER",
+  "x-amazon-apigateway-gateway-responses": {
+    "DEFAULT_4XX": {
+      "responseParameters": {
+        "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+        "gatewayresponse.header.Access-Control-Allow-Headers": "'*'"
+      }
+    },
+    "DEFAULT_5XX": {
+      "responseParameters": {
+        "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+        "gatewayresponse.header.Access-Control-Allow-Headers": "'*'"
       }
     }
+  },
+  "x-amazon-apigateway-binary-media-types": [
+    "application/json"
+  ],
+  "x-amazon-apigateway-policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "execute-api:Invoke",
+        "Resource": "arn:aws:execute-api:us-east-1:884360309640:*"
+      }
+    ]
   },
   "paths": {
     "/hello": {
       "get": {
-        "summary": "Say hello",
-        "operationId": "getHello",
+        "summary": "Say hello (GET)",
         "security": [
           {
             "api_key": []
@@ -27,38 +44,81 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Lambda GET response",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Hello, world!"
-                    }
+              "application/json": {}
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:884360309640:function:basic-lambda-example/invocations"
+        }
+      },
+      "post": {
+        "summary": "Say hello (POST)",
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "requestBody": {
+          "description": "Input payload",
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Arunsai"
                   }
                 }
               }
             }
           }
         },
-        "x-amazon-apigateway-integration": {
-          "type": "mock",
-          "httpMethod": "POST",
-          "requestTemplates": {
-            "application/json": "{\"statusCode\": 200}"
-          },
-          "responses": {
-            "default": {
-              "statusCode": "200",
-              "responseTemplates": {
-                "application/json": "{\"message\": \"Hello, world!\"}"
-              }
+        "responses": {
+          "200": {
+            "description": "Lambda POST response",
+            "content": {
+              "application/json": {}
             }
           }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:884360309640:function:api-lambda-example/invocations"
         }
       }
     }
+  },
+  "components": {
+    "securitySchemes": {
+      "api_key": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header"
+      }
+    }
+  },
+  "x-amazon-apigateway-stage": {
+    "name": "dev",
+    "tracingEnabled": true,
+    "accessLogSettings": {
+      "format": "{ \"requestId\":\"$context.requestId\", \"ip\":\"$context.identity.sourceIp\", \"requestTime\":\"$context.requestTime\", \"httpMethod\":\"$context.httpMethod\", \"resourcePath\":\"$context.resourcePath\", \"status\":\"$context.status\", \"protocol\":\"$context.protocol\", \"responseLength\":\"$context.responseLength\" }"
+    },
+    "methodSettings": [
+      {
+        "resourcePath": "/*",
+        "httpMethod": "*",
+        "loggingLevel": "INFO",
+        "dataTraceEnabled": true,
+        "metricsEnabled": true
+      }
+    ]
   }
 }

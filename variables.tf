@@ -1,9 +1,3 @@
-variable "environment" {
-  type        = string
-  default     = "dev"
-  description = "ID element. Usually used for region e.g. 'uw2', 'us-west-2', OR role 'prod', 'staging', 'dev', 'UAT'"
-}
-
 variable "tags" {
   type        = map(string)
   default     = {}
@@ -54,9 +48,9 @@ variable "usage_plan" {
 
 variable "api_key_map" {
   description = <<-EOT
-  Configuration for API Gateway API keys.  
-  Each API key entry represents a client or application that requires access 
-  to the API, and can be associated with one or more usage plans.  
+  Configuration for API Gateway API keys.
+  Each API key entry represents a client or application that requires access
+  to the API, and can be associated with one or more usage plans.
 
   Fields:
   - name        : The name of the API key (must be unique).

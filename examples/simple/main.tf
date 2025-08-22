@@ -23,10 +23,22 @@ data "aws_acm_certificate" "this" {
   most_recent = true
 }
 
+module "tags" {
+  source  = "sourcefuse/arc-tags/aws"
+  version = "1.2.6"
+
+  environment = terraform.workspace
+  project     = "terraform-aws-arc-api-gateway"
+
+  extra_tags = {
+    Example = "True"
+  }
+}
+
 module "api_gateway" {
   source = "../.."
 
-  name          = "my-app"
+  name          = "arc-app"
   stage_name    = "dev"
   endpoint_type = "REGIONAL"
   open_api_json = file("${path.module}/openapi.json")
@@ -36,8 +48,9 @@ module "api_gateway" {
   # Custom domain (optional)
   api_gateway_domain = {
     create              = true
-    domain              = "api.${local.domain}"
+    domain              = "arc-api.${local.domain}"
     certificate_arn     = data.aws_acm_certificate.this.arn
     route53_root_domain = local.domain
   }
+  tags = module.tags.tags
 }

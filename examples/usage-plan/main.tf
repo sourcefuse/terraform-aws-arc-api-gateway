@@ -9,6 +9,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.4"
+    }
   }
 }
 
@@ -16,6 +20,25 @@ provider "aws" {
   region = var.region
 }
 
+module "tags" {
+  source  = "sourcefuse/arc-tags/aws"
+  version = "1.2.6"
+
+  environment = terraform.workspace
+  project     = "terraform-aws-arc-api-gateway"
+
+  extra_tags = {
+    Example = "True"
+  }
+}
+# Create a simple Python Lambda function
+data "archive_file" "lambda_zip" {
+  for_each = local.lambdas
+
+  type        = "zip"
+  source_file = "${path.module}/functions/${each.key}.py"
+  output_path = "${path.module}/build/${each.key}.zip"
+}
 
 data "aws_acm_certificate" "this" {
   domain      = "*.${local.domain}"
@@ -26,7 +49,7 @@ data "aws_acm_certificate" "this" {
 module "api_gateway" {
   source = "../.."
 
-  name          = "my-api"
+  name          = "arc-api"
   stage_name    = "dev"
   endpoint_type = "REGIONAL"
   open_api_json = file("${path.module}/openapi.json")
@@ -36,7 +59,7 @@ module "api_gateway" {
   # Custom domain (optional)
   api_gateway_domain = {
     create              = true
-    domain              = "api.${local.domain}"
+    domain              = "arc-api.${local.domain}"
     certificate_arn     = data.aws_acm_certificate.this.arn
     route53_root_domain = local.domain
   }
@@ -84,4 +107,36 @@ module "api_gateway" {
       usage_plan  = "premium-plan"
     }
   }
+  tags = module.tags.tags
+}
+
+module "lambda" {
+  for_each = local.lambdas
+
+  source  = "sourcefuse/arc-lambda-function/aws"
+  version = "0.0.1"
+
+
+  # Basic configuration
+  function_name = each.value.function_name
+  description   = each.value.description
+  runtime       = each.value.runtime
+  handler       = each.value.handler
+  memory_size   = each.value.memory_size
+  timeout       = each.value.timeout
+
+  # Deployment package
+  filename         = data.archive_file.lambda_zip[each.key].output_path
+  source_code_hash = data.archive_file.lambda_zip[each.key].output_base64sha256
+
+  # Environment variables
+  environment_variables = each.value.environment_variables
+
+  # CloudWatch Logs
+  create_log_group      = each.value.create_log_group
+  log_retention_in_days = each.value.log_retention_in_days
+  lambda_permissions    = each.value.lambda_permissions
+
+  tags       = module.tags.tags
+  depends_on = [module.api_gateway]
 }
