@@ -26,7 +26,11 @@ variable "enable_cloudwatch_logs" {
   default     = true
   description = "Whether to enable CloudWatch logs for API Gateway"
 }
-
+variable "xray_tracing_enabled" {
+  description = "Enable X-Ray tracing for Lambda"
+  type        = bool
+  default     = true
+}
 
 variable "usage_plan" {
   description = "Configuration for API Gateway usage plan"
