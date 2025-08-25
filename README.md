@@ -131,7 +131,7 @@ terraform plan -var-file prod.tfvars
 Apply Terraform
 ```shell
 terraform apply -var-file prod.tfvars  
-
+```
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
