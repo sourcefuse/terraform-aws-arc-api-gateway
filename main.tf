@@ -113,6 +113,7 @@ resource "aws_api_gateway_domain_name" "custom_domain" {
   endpoint_configuration {
     types = [var.endpoint_type]
   }
+  security_policy = var.security_policy
 
   tags = var.tags
 }

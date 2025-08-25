@@ -31,6 +31,11 @@ variable "xray_tracing_enabled" {
   type        = bool
   default     = true
 }
+variable "security_policy" {
+  description = "The Transport Layer Security version for the custom domain. Valid values: TLS_1_0 or TLS_1_2"
+  type        = string
+  default     = "TLS_1_2"
+}
 
 variable "usage_plan" {
   description = "Configuration for API Gateway usage plan"
