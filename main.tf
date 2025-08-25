@@ -86,14 +86,14 @@ resource "aws_iam_role_policy" "api_gateway_cloudwatch_policy" {
         "Effect" : "Allow",
         "Action" : [
           "logs:CreateLogGroup",
-          "logs:CreateLogStream",
           "logs:DescribeLogGroups",
+          "logs:CreateLogStream",
           "logs:DescribeLogStreams",
           "logs:PutLogEvents",
           "logs:GetLogEvents",
           "logs:FilterLogEvents"
         ],
-        "Resource" : "*"
+        "Resource" : "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:*"
       }
     ]
   })
