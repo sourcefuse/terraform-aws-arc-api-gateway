@@ -65,13 +65,11 @@ module "api_gateway" {
       function_name = "basic-lambda-example"
       action        = "lambda:InvokeFunction"
       principal     = "apigateway.amazonaws.com"
-      source_arn    = "${module.api_gateway.execution_arn}/*"
     },
     api-key = {
       function_name = "api-lambda-example"
       action        = "lambda:InvokeFunction"
       principal     = "apigateway.amazonaws.com"
-      source_arn    = "${module.api_gateway.execution_arn}/*"
     }
   }
 
