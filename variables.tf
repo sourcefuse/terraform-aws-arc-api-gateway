@@ -94,3 +94,18 @@ variable "api_gateway_domain" {
     certificate_arn     = string # ACM cert ARN
   })
 }
+
+variable "lambda_permissions" {
+  description = "Map of Lambda permissions to create"
+  type = map(object({
+    action                 = string
+    principal              = string
+        function_name          = string
+    source_account         = optional(string)
+    statement_id           = optional(string)
+    qualifier              = optional(string)
+    function_url_auth_type = optional(string)
+    principal_org_id       = optional(string)
+  }))
+  default = {}
+}

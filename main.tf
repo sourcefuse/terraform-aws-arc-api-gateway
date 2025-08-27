@@ -185,3 +185,18 @@ resource "aws_api_gateway_usage_plan_key" "this" {
   key_type      = "API_KEY"
   usage_plan_id = aws_api_gateway_usage_plan.this[each.value.usage_plan].id
 }
+
+# Lambda permission for each function
+resource "aws_lambda_permission" "this" {
+  for_each = var.lambda_permissions
+
+  statement_id           = each.value.statement_id != null ? each.value.statement_id : each.key
+  action                 = each.value.action
+  function_name          = each.value.function_name
+  principal              = each.value.principal
+  source_arn             = "${aws_api_gateway_rest_api.this.execution_arn}/*/*"
+  source_account         = each.value.source_account
+  qualifier              = each.value.qualifier
+  function_url_auth_type = each.value.function_url_auth_type
+  principal_org_id       = each.value.principal_org_id
+}

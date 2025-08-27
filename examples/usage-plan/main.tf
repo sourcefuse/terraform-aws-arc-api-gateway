@@ -46,13 +46,35 @@ data "aws_acm_certificate" "this" {
   most_recent = true
 }
 
+data "aws_caller_identity" "current" {}
+
 module "api_gateway" {
   source = "../.."
 
   name          = "arc-api"
   stage_name    = "dev"
   endpoint_type = "REGIONAL"
-  open_api_json = file("${path.module}/openapi.json")
+  open_api_json = templatefile("${path.module}/openapi.json", {
+    basic_lambda_invoke_arn = module.lambda["basic_lambda"].invoke_arn
+    api_lambda_invoke_arn   = module.lambda["api_lambda"].invoke_arn
+    account_id              = data.aws_caller_identity.current.account_id
+  })
+
+  lambda_permissions = {
+    basic = {
+      function_name = "basic-lambda-example"
+      action        = "lambda:InvokeFunction"
+      principal     = "apigateway.amazonaws.com"
+      source_arn    = "${module.api_gateway.execution_arn}/*"
+    },
+    api-key = {
+      function_name = "api-lambda-example"
+      action        = "lambda:InvokeFunction"
+      principal     = "apigateway.amazonaws.com"
+      source_arn    = "${module.api_gateway.execution_arn}/*"
+    }
+  }
+
 
   enable_cloudwatch_logs = true
 
@@ -108,6 +130,8 @@ module "api_gateway" {
     }
   }
   tags = module.tags.tags
+
+  depends_on = [module.lambda]
 }
 
 module "lambda" {
@@ -135,8 +159,6 @@ module "lambda" {
   # CloudWatch Logs
   create_log_group      = each.value.create_log_group
   log_retention_in_days = each.value.log_retention_in_days
-  lambda_permissions    = each.value.lambda_permissions
 
-  tags       = module.tags.tags
-  depends_on = [module.api_gateway]
+  tags = module.tags.tags
 }
