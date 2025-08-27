@@ -100,7 +100,7 @@ variable "lambda_permissions" {
   type = map(object({
     action                 = string
     principal              = string
-        function_name          = string
+    function_name          = string
     source_account         = optional(string)
     statement_id           = optional(string)
     qualifier              = optional(string)
