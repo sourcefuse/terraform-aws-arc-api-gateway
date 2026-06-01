@@ -1,46 +1,37 @@
-![Module Structure](./static/banner.png)
-# AWS API Gateway Terraform Module
+![Module Banner](./static/banner.png)
 
 # [terraform-aws-arc-api-gateway](https://github.com/sourcefuse/terraform-aws-arc-api-gateway)
 
-<a href="https://github.com/sourcefuse/terraform-aws-arc-api-gateway/releases/latest"><img src="https://img.shields.io/github/release/sourcefuse/terraform-aws-arc-api-gateway.svg?style=for-the-badge" alt="Latest Release"/></a> <a href="https://github.com/sourcefuse/terraform-aws-arc-api-gateway/commits"><img src="https://img.shields.io/github/last-commit/sourcefuse/terraform-aws-arc-api-gateway.svg?style=for-the-badge" alt="Last Updated"/></a> ![Terraform](https://img.shields.io/badge/terraform-%235835CC.svg?style=for-the-badge&logo=terraform&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github%20actions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white)
+> **Module:** `sourcefuse/arc-api-gateway/aws`
 
-[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=sourcefuse_terraform-aws-arc-api-gateway&token=281e8f7517cd0b5d9dcd53444d5786560998fd4d)](https://sonarcloud.io/summary/new_code?id=sourcefuse_terraform-aws-arc-api-gateway)
+> **Registry:** [https://registry.terraform.io/modules/sourcefuse/arc-api-gateway/aws](https://registry.terraform.io/modules/sourcefuse/arc-api-gateway/aws)
 
+> **Category:** Networking / API Management
+
+> **Terraform:** `>= 1.3`
+
+> **Source:** [https://github.com/sourcefuse/terraform-aws-arc-api-gateway](https://github.com/sourcefuse/terraform-aws-arc-api-gateway)
+
+[![Latest Release](https://img.shields.io/github/release/sourcefuse/terraform-aws-arc-api-gateway.svg?style=for-the-badge)](https://github.com/sourcefuse/terraform-aws-arc-api-gateway/releases/latest)
+[![Last Updated](https://img.shields.io/github/last-commit/sourcefuse/terraform-aws-arc-api-gateway.svg?style=for-the-badge)](https://github.com/sourcefuse/terraform-aws-arc-api-gateway/commits)
+![Terraform](https://img.shields.io/badge/terraform-%235835CC.svg?style=for-the-badge&logo=terraform&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/github%20actions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white)
+
+[![Quality Gate](https://sonarcloud.io/api/project_badges/quality_gate?project=sourcefuse_terraform-aws-arc-api-gateway&token=281e8f7517cd0b5d9dcd53444d5786560998fd4d)](https://sonarcloud.io/summary/new_code?id=sourcefuse_terraform-aws-arc-api-gateway)
 
 ## Overview
 
-The API Gateway Terraform module provides an easy way to create and manage REST APIs on AWS. It supports defining resources, methods (GET, POST, etc.), and integrations with Lambda functions or other AWS services. The module also supports adding usage plans and API keys, enabling you to manage access, throttle requests, and monitor API usage. This helps ensure secure, scalable, and well-governed API deployments.
+Creates and manages AWS API Gateway REST APIs with Lambda integrations, custom domains, usage plans, and API keys.
 
-### Prerequisites
-Before using this module, ensure you have the following:
+## What It Does
 
-- AWS credentials configured.
-- Terraform installed.
-- A working knowledge of Terraform.
+- REST API creation from an OpenAPI JSON spec
+- Custom domain with ACM certificate and Route53 alias
+- Usage plans and API keys for rate limiting
+- CloudWatch logging and X-Ray tracing
+- REGIONAL, EDGE, or PRIVATE endpoint types
 
-## Getting Started
-
-1. **Define the Module**
-
-Initially, it's essential to define a Terraform module, which is organized as a distinct directory encompassing Terraform configuration files. Within this module directory, input variables and output values must be defined in the variables.tf and outputs.tf files, respectively. The following illustrates an example directory structure:
-
-
-
-```plaintext
-api-gateway/
-|-- main.tf
-|-- variables.tf
-|-- outputs.tf
-```
-
-
-2. **Define Input Variables**
-
-Inside the `variables.tf` or in `*.tfvars` file, you should define values for the variables that the module requires.
-
-3. **Use the Module in Your Main Configuration**
-In your main Terraform configuration file (e.g., main.tf), you can use the module. Specify the source of the module, and version, For Example
+## Quickstart
 
 ```hcl
 module "api_gateway" {
@@ -64,74 +55,24 @@ module "api_gateway" {
 }
 ```
 
-4. **Output Values**
+## Required Inputs
 
-Inside the `outputs.tf` file of the module, you can define output values that can be referenced in the main configuration. For example:
+| Name | Type | Description |
+|------|------|-------------|
+| `name` | `string` | Name of the REST API |
+| `stage_name` | `string` | Deployment stage (e.g. prod) |
+| `api_gateway_domain` | `object` | Custom domain config; set create=false to skip |
+## Key Outputs
 
-```hcl
-output "id" {
-  description = "The ID of the API Gateway REST API"
-  value       = module.api_gateway.id
-}
+| Name | Description |
+|------|-------------|
+| `id` | REST API ID |
+| `invoke_url` | Base invoke URL for the stage |
+| `execution_arn` | Execution ARN for Lambda permissions |
+## Full Variable & Output Reference
 
-output "arn" {
-  description = "The ARN of the API Gateway REST API"
-  value       = module.api_gateway.arn
-}
+The complete inputs/outputs reference is auto-generated below.
 
-output "execution_arn" {
-  description = "The execution ARN of the API Gateway (useful for Lambda permissions)"
-  value       = module.api_gateway.execution_arn
-}
-
-```
-
-5. **.tfvars**
-
-Inside the `.tfvars` file of the module, you can provide desired values that can be referenced in the main configuration.
-
-
-## First Time Usage
-***uncomment the backend block in [main.tf](./examples/endpoint//main.tf)***
-```shell
-terraform init -backend-config=config.dev.hcl
-```
-***If testing locally, `terraform init` should be fine***
-
-Create a `dev` workspace
-```shell
-terraform workspace new dev
-```
-
-Plan Terraform
-```shell
-terraform plan -var-file dev.tfvars
-```
-
-Apply Terraform
-```shell
-terraform apply -var-file dev.tfvars
-```
-
-## Production Setup
-```shell
-terraform init -backend-config=config.prod.hcl
-```
-
-Create a `prod` workspace
-```shell
-terraform workspace new prod
-```
-
-Plan Terraform
-```shell
-terraform plan -var-file prod.tfvars
-```
-
-Apply Terraform
-```shell
-terraform apply -var-file prod.tfvars  
-```
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -258,3 +199,39 @@ By specifying this , it will bump the version and if you don't specify this in y
 
 This project is authored by:
 - SourceFuse ARC Team
+
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for commit conventions and development setup.
+
+## Authors
+
+Built and maintained by the [SourceFuse ARC Team](https://github.com/sourcefuse).
+
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for commit conventions and development setup.
+
+## Authors
+
+Built and maintained by the [SourceFuse ARC Team](https://github.com/sourcefuse).
+
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for commit conventions and development setup.
+
+## Authors
+
+Built and maintained by the [SourceFuse ARC Team](https://github.com/sourcefuse).
+
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for commit conventions and development setup.
+
+## Authors
+
+Built and maintained by the [SourceFuse ARC Team](https://github.com/sourcefuse).
