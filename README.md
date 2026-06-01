@@ -54,6 +54,120 @@ module "api_gateway" {
 }
 ```
 
+## Getting Started
+
+1. **Define the Module**
+
+Initially, it's essential to define a Terraform module, which is organized as a distinct directory encompassing Terraform configuration files. Within this module directory, input variables and output values must be defined in the variables.tf and outputs.tf files, respectively. The following illustrates an example directory structure:
+
+
+
+```plaintext
+api-gateway/
+|-- main.tf
+|-- variables.tf
+|-- outputs.tf
+```
+
+
+2. **Define Input Variables**
+
+Inside the `variables.tf` or in `*.tfvars` file, you should define values for the variables that the module requires.
+
+3. **Use the Module in Your Main Configuration**
+In your main Terraform configuration file (e.g., main.tf), you can use the module. Specify the source of the module, and version, For Example
+
+```hcl
+module "api_gateway" {
+  source                 = "sourcefuse/arc-api-gateway/aws"
+  version                = "0.0.1"
+
+  name          = "arc-app"
+  stage_name    = "dev"
+  endpoint_type = "REGIONAL"
+  open_api_json = file("${path.module}/openapi.json")
+
+  enable_cloudwatch_logs = true
+
+  # Custom domain (optional)
+  api_gateway_domain = {
+    create              = true
+    domain              = "arc-api.${local.domain}"
+    certificate_arn     = data.aws_acm_certificate.this.arn
+    route53_root_domain = local.domain
+  }
+}
+```
+
+4. **Output Values**
+
+Inside the `outputs.tf` file of the module, you can define output values that can be referenced in the main configuration. For example:
+
+```hcl
+output "id" {
+  description = "The ID of the API Gateway REST API"
+  value       = module.api_gateway.id
+}
+
+output "arn" {
+  description = "The ARN of the API Gateway REST API"
+  value       = module.api_gateway.arn
+}
+
+output "execution_arn" {
+  description = "The execution ARN of the API Gateway (useful for Lambda permissions)"
+  value       = module.api_gateway.execution_arn
+}
+
+```
+
+5. **.tfvars**
+
+Inside the `.tfvars` file of the module, you can provide desired values that can be referenced in the main configuration.
+
+
+## First Time Usage
+***uncomment the backend block in [main.tf](./examples/endpoint//main.tf)***
+```shell
+terraform init -backend-config=config.dev.hcl
+```
+***If testing locally, `terraform init` should be fine***
+
+Create a `dev` workspace
+```shell
+terraform workspace new dev
+```
+
+Plan Terraform
+```shell
+terraform plan -var-file dev.tfvars
+```
+
+Apply Terraform
+```shell
+terraform apply -var-file dev.tfvars
+```
+
+## Production Setup
+```shell
+terraform init -backend-config=config.prod.hcl
+```
+
+Create a `prod` workspace
+```shell
+terraform workspace new prod
+```
+
+Plan Terraform
+```shell
+terraform plan -var-file prod.tfvars
+```
+
+Apply Terraform
+```shell
+terraform apply -var-file prod.tfvars  
+```
+
 ## Required Inputs
 
 | Name | Type | Description |
