@@ -199,5 +199,5 @@ By specifying this , it will bump the version and if you don't specify this in y
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for commit conventions and development setup.
 
 ## Authors
-
-Built and maintained by the [SourceFuse ARC Team](https://github.com/sourcefuse).
+This project is authored by:
+- SourceFuse ARC Team
