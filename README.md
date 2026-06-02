@@ -54,6 +54,8 @@ module "api_gateway" {
 }
 ```
 
+For more information about this repository and its usage, please see [Terraform AWS API GATEWAY Usage Guide](https://github.com/sourcefuse/terraform-aws-arc-api-gateway/blob/main/docs/module-usage-guide/README.md).
+
 ## Getting Started
 
 1. **Define the Module**
