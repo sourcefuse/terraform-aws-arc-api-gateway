@@ -30,6 +30,8 @@ Creates and manages AWS API Gateway REST APIs with Lambda integrations, custom d
 - CloudWatch logging and X-Ray tracing
 - REGIONAL, EDGE, or PRIVATE endpoint types
 
+For more information about this repository and its usage, please see [Terraform AWS API GATEWAY Usage Guide](https://github.com/sourcefuse/terraform-aws-arc-api-gateway/blob/main/docs/module-usage-guide/README.md).
+
 ## Quickstart
 
 ```hcl
@@ -54,7 +56,7 @@ module "api_gateway" {
 }
 ```
 
-For more information about this repository and its usage, please see [Terraform AWS API GATEWAY Usage Guide](https://github.com/sourcefuse/terraform-aws-arc-api-gateway/blob/main/docs/module-usage-guide/README.md).
+
 
 ## Getting Started
 
