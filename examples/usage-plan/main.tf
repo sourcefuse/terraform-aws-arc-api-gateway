@@ -2,16 +2,16 @@
 ## defaults
 ################################################################################
 terraform {
-  required_version = "~> 1.3, < 2.0.0"
+  required_version = ">= 1.17.0"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
     archive = {
       source  = "hashicorp/archive"
-      version = "~> 2.4"
+      version = "~> 2.8"
     }
   }
 }
@@ -22,7 +22,7 @@ provider "aws" {
 
 module "tags" {
   source  = "sourcefuse/arc-tags/aws"
-  version = "1.2.6"
+  version = "1.2.9"
 
   environment = terraform.workspace
   project     = "terraform-aws-arc-api-gateway"
@@ -136,7 +136,7 @@ module "lambda" {
   for_each = local.lambdas
 
   source  = "sourcefuse/arc-lambda-function/aws"
-  version = "0.0.1"
+  version = "0.1.0"
 
 
   # Basic configuration
