@@ -48,6 +48,9 @@ resource "aws_api_gateway_stage" "this" {
     }
   }
 
+  # The account-level CloudWatch role must exist before a stage can enable access logging.
+  depends_on = [aws_api_gateway_account.api_gateway_account]
+
   lifecycle {
     create_before_destroy = true
   }
